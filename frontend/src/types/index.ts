@@ -29,3 +29,38 @@ export interface GCContent {
   position: number;
   gc: number;
 }
+
+export type TaskStatus = 'pending' | 'running' | 'completed' | 'failed';
+export type TaskType = 'alignment' | 'gc' | 'tree';
+
+export interface AlignmentTaskParams {
+  seq1Id: string;
+  seq2Id: string;
+  algorithm: 'nw' | 'sw';
+  seq1Name?: string;
+  seq2Name?: string;
+}
+
+export interface GCTaskParams {
+  seqId: string;
+  windowSize: number;
+  seqName?: string;
+}
+
+export interface TreeTaskParams {
+  sequenceCount: number;
+}
+
+export type TaskParams = AlignmentTaskParams | GCTaskParams | TreeTaskParams;
+
+export interface ComparisonTask {
+  id: string;
+  type: TaskType;
+  status: TaskStatus;
+  params: TaskParams;
+  result?: AlignmentResult | GCContent[] | PhyloNode;
+  error?: string;
+  createdAt: number;
+  startedAt?: number;
+  completedAt?: number;
+}

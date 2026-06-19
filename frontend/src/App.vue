@@ -4,6 +4,7 @@ import { useSequenceStore } from './store/sequence';
 import AlignmentView from './components/AlignmentView.vue';
 import PhyloTree from './components/PhyloTree.vue';
 import GCChart from './components/GCChart.vue';
+import TaskQueue from './components/TaskQueue.vue';
 
 const store = useSequenceStore();
 const gcSeqId = ref('');
@@ -25,12 +26,20 @@ function handleRunAlignment() {
     alert('请选择两个不同的序列');
     return;
   }
-  store.runAlignment(store.selectedSeq1, store.selectedSeq2, store.currentAlgorithm);
+  try {
+    store.addAlignmentTask(store.selectedSeq1, store.selectedSeq2, store.currentAlgorithm);
+  } catch (error) {
+    alert(error instanceof Error ? error.message : '提交任务失败');
+  }
 }
 
 function handleAnalyzeGC() {
   if (!gcSeqId.value) return;
-  store.analyzeGC(gcSeqId.value, gcWindowSize.value);
+  try {
+    store.addGCTask(gcSeqId.value, gcWindowSize.value);
+  } catch (error) {
+    alert(error instanceof Error ? error.message : '提交任务失败');
+  }
 }
 
 function handleBuildTree() {
@@ -38,11 +47,11 @@ function handleBuildTree() {
     alert('至少需要2条序列');
     return;
   }
-  isBuildingTree.value = true;
-  setTimeout(() => {
-    store.buildTree();
-    isBuildingTree.value = false;
-  }, 100);
+  try {
+    store.addTreeTask();
+  } catch (error) {
+    alert(error instanceof Error ? error.message : '提交任务失败');
+  }
 }
 
 function handleAddSequence() {
@@ -256,16 +265,19 @@ function handleLoadMock() {
           <h2 class="text-sm font-semibold text-gray-300">系统发育树</h2>
           <button
             @click="handleBuildTree"
-            :disabled="isBuildingTree || store.sequences.length < 2"
+            :disabled="store.sequences.length < 2"
             class="px-4 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-sm rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {{ isBuildingTree ? '构建中...' : '构建进化树' }}
+            构建进化树
           </button>
         </div>
         <div class="p-4">
           <PhyloTree :tree="store.phyloTree" />
         </div>
       </section>
+
+      <!-- Task Queue Section -->
+      <TaskQueue />
     </div>
   </div>
 </template>
